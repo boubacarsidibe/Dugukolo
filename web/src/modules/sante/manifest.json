@@ -1,0 +1,13 @@
+{
+  "id": "sante",
+  "nom": "Structures de santé",
+  "version": "0.1.0",
+  "couches": [
+    {
+      "id": "structures",
+      "source": "pmtiles://sante.pmtiles",
+      "type": "point",
+      "filtres": ["type", "commune"]
+    }
+  ]
+}

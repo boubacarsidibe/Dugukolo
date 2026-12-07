@@ -1,0 +1,53 @@
+# --- Données lourdes (régénérées par le pipeline) ---
+data/raw/
+data/processed/
+data/tiles/
+*.pmtiles
+*.mbtiles
+*.osm.pbf
+*.gpkg
+*.gpkg-*
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.qix
+*.tif
+*.tiff
+
+# --- QGIS ---
+*.qgs~
+*.qgz~
+.qgis*/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# --- Node / Vite ---
+node_modules/
+web/dist/
+dist/
+*.local
+.vite/
+
+# --- Secrets et environnement ---
+.env
+.env.*
+!.env.example
+
+# --- Éditeurs et système ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Claude Code (réglages personnels) ---
+.claude/settings.local.json
