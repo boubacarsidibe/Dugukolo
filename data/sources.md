@@ -9,3 +9,4 @@ Chaque jeu de données utilisé dans Dugukolo doit avoir une ligne ici **avant**
 | Structures de santé | HDX / OpenStreetMap / ministère | | | | | | | Croiser deux sources |
 | Fond de carte | Protomaps (extrait PMTiles) | https://protomaps.com | | | | | | Un seul fichier |
 | Population | WorldPop / ANSD | | | | | | | Indicateurs par commune |
+| Points de démonstration | Créés pour le projet (fictifs) | — | Domaine public | Non | 2026-12-08 | — | `web/public/data/demo-sante.geojson` | 10 points inventés pour développer sans données réelles. À retirer quand le pipeline produit `sante.pmtiles` |

@@ -1,0 +1,33 @@
+name: Tâche du backlog
+description: Une entrée DGK-xxx de docs/backlog.md
+title: 'DGK-xxx : '
+labels: [tache]
+body:
+  - type: input
+    id: id
+    attributes:
+      label: Identifiant
+      placeholder: DGK-041
+    validations:
+      required: true
+  - type: dropdown
+    id: epic
+    attributes:
+      label: Épique
+      options: [E0 Socle, E1 Données, E2 Pipeline, E3 Tuiles, E4 Carte, E5 Recherche, E6 Fiche, E7 Analyses, E8 Export et modules, E9 Qualité, E10 Démo]
+    validations:
+      required: true
+  - type: textarea
+    id: objectif
+    attributes:
+      label: Objectif
+      description: Ce que la tâche apporte, en une ou deux phrases.
+    validations:
+      required: true
+  - type: textarea
+    id: criteres
+    attributes:
+      label: Critères d'acceptation
+      placeholder: |
+        - [ ] …
+        - [ ] Vérifié contre QGIS (si calcul)

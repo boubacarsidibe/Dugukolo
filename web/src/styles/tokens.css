@@ -1,0 +1,41 @@
+/*
+ * Jetons de design (design tokens) repris des maquettes « Flatkey » (docs/design/README.md).
+ * Un jeton = une décision de design nommée. On change une couleur ici, toute l'interface suit.
+ */
+:root {
+  /* Fonds */
+  --bg: #0b0c0e;
+  --bg-header: #0e0f12;
+  --bg-map: #0c1418;
+
+  /* Panneaux en verre dépoli */
+  --panel: rgba(22, 23, 26, 0.86);
+  --panel-blur: 14px;
+  --border: rgba(255, 255, 255, 0.07);
+  --radius: 16px;
+  --radius-inner: 12px;
+
+  /* Texte */
+  --text: #f4f5f6;
+  --text-light: #c9cdd2;
+  --text-muted: #a1a7ae;
+  --text-faint: #7c838b;
+
+  /* Accent et états */
+  --accent: #c6f24e;
+  --accent-hover: #d6ff66;
+  --accent-soft: #dbff7a;
+  --on-accent: #11140a;
+  --warning: #f2a93b;
+  --danger: #f0614b;
+
+  /* Types de structures (même valeurs que src/layers.ts) */
+  --type-hopital: #f2d04b;
+  --type-centre: #c6f24e;
+  --type-poste: #5cc8d6;
+  --type-ecole: #b79cff;
+
+  /* Typographie : Geist si installée, sinon la police système (pas de téléchargement imposé). */
+  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}

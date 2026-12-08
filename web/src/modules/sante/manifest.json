@@ -5,9 +5,9 @@
   "couches": [
     {
       "id": "structures",
-      "source": "pmtiles://sante.pmtiles",
+      "source": "data/demo-sante.geojson",
       "type": "point",
-      "filtres": ["type", "commune"]
+      "filtres": ["type", "departement"]
     }
   ]
 }

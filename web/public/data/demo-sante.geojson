@@ -1,0 +1,17 @@
+{
+  "type": "FeatureCollection",
+  "name": "demo-sante",
+  "description": "Points FICTIFS pour développer sans données réelles. Remplacés par la sortie du pipeline (E2). Positions approximatives des chefs-lieux, noms inventés.",
+  "features": [
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-16.9259, 14.7886] }, "properties": { "id": "demo-01", "nom": "Hôpital démo A", "type": "hopital", "departement": "Thiès", "source": "fictif" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-16.9667, 14.4167] }, "properties": { "id": "demo-02", "nom": "Hôpital démo B", "type": "hopital", "departement": "Mbour", "source": "fictif" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-16.2333, 15.1167] }, "properties": { "id": "demo-03", "nom": "Centre démo C", "type": "centre", "departement": "Tivaouane", "source": "fictif" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-16.8833, 14.7] }, "properties": { "id": "demo-04", "nom": "Centre démo D", "type": "centre", "departement": "Thiès", "source": "fictif" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-17.05, 14.55] }, "properties": { "id": "demo-05", "nom": "Centre démo E", "type": "centre", "departement": "Mbour", "source": "fictif" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-16.95, 14.85] }, "properties": { "id": "demo-06", "nom": "Poste démo F", "type": "poste", "departement": "Thiès", "source": "fictif" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-16.8, 14.9] }, "properties": { "id": "demo-07", "nom": "Poste démo G", "type": "poste", "departement": "Thiès", "source": "fictif" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-16.75, 14.45] }, "properties": { "id": "demo-08", "nom": "Poste démo H", "type": "poste", "departement": "Mbour", "source": "fictif" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-16.4, 15.0] }, "properties": { "id": "demo-09", "nom": "Poste démo I", "type": "poste", "departement": "Tivaouane", "source": "fictif" } },
+    { "type": "Feature", "geometry": { "type": "Point", "coordinates": [-16.6, 15.2] }, "properties": { "id": "demo-10", "nom": "Poste démo J", "type": "poste", "departement": "Tivaouane", "source": "fictif" } }
+  ]
+}

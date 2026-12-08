@@ -49,12 +49,23 @@ Les fichiers lourds (`*.pmtiles`, `*.gpkg`, `*.shp`, `*.osm.pbf`, GeoJSON géné
 
 ## Commandes
 
-À compléter au fur et à mesure (semaines 2 à 4) :
+Web (`cd web`) :
 
-- `python pipeline/make_data.py` : régénère tous les GeoJSON nettoyés.
-- `bash pipeline/make_tiles.sh` : fabrique les `.pmtiles`.
-- `cd web && npm run dev` : serveur de développement.
-- `cd web && npm run build` : build statique.
+- `npm run dev` : serveur de développement (http://localhost:5173).
+- `npm test` : tests Vitest ; `npm run lint` : ESLint ; `npm run typecheck` : TypeScript.
+- `npm run build` : build statique dans `web/dist`.
+
+Pipeline (`cd pipeline`, venv `.venv` activé) :
+
+- `pytest` : tests ; `ruff check .` : relecture.
+- `python make_data.py` : régénère tous les GeoJSON nettoyés dans `data/processed/`.
+- `bash make_tiles.sh` (dans WSL) : fabrique les `.pmtiles` dans `data/tiles/`.
+
+## Suivi
+
+- Les tâches sont dans [docs/backlog.md](docs/backlog.md) (identifiants DGK-xxx). Mettre à jour le statut d'une tâche quand elle avance.
+- La référence de design (Flatkey) et les jetons sont dans [docs/design/README.md](docs/design/README.md).
+- La CI (`.github/workflows/ci.yml`) relance lint, tests et build à chaque push. Le déploiement Pages est manuel et n'est pas utilisé en V1.
 
 ## Git
 

@@ -40,28 +40,40 @@ Données ouvertes ──► pipeline Python/GDAL ──► tippecanoe ──► 
 ## Structure du dépôt
 
 ```
+.github/     CI (tests à chaque push), déploiement Pages manuel, modèles d'issue et de PR
 data/        sources.md (source, licence, date), qualite.md ; raw/ non versionné
-pipeline/    make_data.py (nettoyage), make_tiles.sh (tippecanoe)
+pipeline/    config.py, clean.py (nettoyage testé), make_data.py, make_tiles.sh, tests/
 web/         application Vite + TypeScript + MapLibre
-  src/modules/sante/manifest.json   module démo
-docs/        plan V1, cahier des charges
+  src/analysis.ts                   mesures, zone tampon, comptage (Turf.js)
+  src/export.ts                     export GeoJSON / CSV
+  src/modules/sante/manifest.json   module démo (F10)
+  public/data/demo-sante.geojson    points fictifs pour développer
+docs/        plan V1, backlog, design
 ```
+
+Le suivi des tâches est dans [docs/backlog.md](docs/backlog.md).
 
 ## Installation
 
-> Les commandes seront complétées au fil des semaines 2 à 4.
+Prérequis : Node.js 20+ (22 conseillé), Python 3.11+. Pour les données réelles : [QGIS](https://qgis.org), GDAL et [tippecanoe](https://github.com/felt/tippecanoe) (dans WSL sous Windows).
 
-Prérequis : [QGIS](https://qgis.org), Python 3.11+, GDAL, [tippecanoe](https://github.com/felt/tippecanoe), Node.js 20+.
-
-```bash
-# 1. Données (à partir de la semaine 2)
-python pipeline/make_data.py
-bash pipeline/make_tiles.sh
-
-# 2. Application (à partir de la semaine 4)
+```powershell
+# Application
 cd web
 npm install
-npm run dev
+npm run dev          # http://localhost:5173
+npm test             # tests Vitest
+npm run lint         # ESLint
+npm run build        # site statique dans web/dist
+
+# Pipeline
+cd pipeline
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pytest
+python make_data.py  # quand data/raw/ est rempli
+bash make_tiles.sh   # dans WSL
 ```
 
 ## Données et licences

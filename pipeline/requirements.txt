@@ -1,0 +1,9 @@
+# Dépendances du pipeline (Python 3.11+). Installation : pip install -r pipeline/requirements.txt
+geopandas>=1.0
+pyogrio>=0.9
+shapely>=2.0
+pyproj>=3.6
+
+# Outils de développement
+pytest>=8.0
+ruff>=0.6

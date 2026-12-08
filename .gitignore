@@ -51,3 +51,11 @@ desktop.ini
 
 # --- Claude Code (rÃ©glages personnels) ---
 .claude/settings.local.json
+
+# Journaux d'installation et d'outils
+*.log
+
+# Captures d'inspiration (images d'autres designers, gardées en local)
+docs/design/inspiration/
+
+.ruff_cache/

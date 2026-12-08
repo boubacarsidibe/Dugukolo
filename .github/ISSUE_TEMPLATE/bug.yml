@@ -1,0 +1,29 @@
+name: Bogue
+description: Quelque chose ne marche pas comme prévu
+title: 'Bogue : '
+labels: [bogue]
+body:
+  - type: textarea
+    id: constat
+    attributes:
+      label: Ce qui se passe
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce qui était attendu
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. Ouvrir la carte
+        2. …
+  - type: input
+    id: appareil
+    attributes:
+      label: Appareil et navigateur
+      placeholder: Android 12, Chrome 120
