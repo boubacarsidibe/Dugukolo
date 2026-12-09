@@ -1,7 +1,7 @@
-import type { Feature, FeatureCollection, Point } from 'geojson';
+﻿import type { Feature, FeatureCollection, Point } from 'geojson';
 
-/** Les trois types de structures de santé de la V1. */
-export type TypeSante = 'hopital' | 'centre' | 'poste';
+/** Types de structures de santé : la pyramide sanitaire publique + le privé. */
+export type TypeSante = 'hopital' | 'centre' | 'poste' | 'prive';
 
 /** Attributs d'une structure de santé, après nettoyage par le pipeline. */
 export interface ProprietesSante {

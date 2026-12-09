@@ -1,13 +1,15 @@
 /**
  * Analyses spatiales faites dans le navigateur (F6, F7, F8).
  *
- * Turf.js calcule sur l'ellipsoïde terrestre (calcul « géodésique ») à partir de coordonnées
- * EPSG:4326 : les distances et surfaces sont donc justes en kilomètres, sans reprojection.
+ * Turf.js calcule directement à partir des coordonnées EPSG:4326, sans reprojection, en
+ * assimilant la Terre à une SPHÈRE de 6 371 km de rayon (formule de « haversine »).
+ * QGIS mesure sur l'ELLIPSOÏDE WGS 84 (Terre légèrement aplatie) : attendez-vous à un écart
+ * de l'ordre de 0,1 à 0,3 %. C'est normal ; il faut le noter dans docs/verification.md.
  * Chaque fonction est pure (même entrée → même sortie), ce qui la rend facile à tester.
  */
 import { area as turfArea } from '@turf/area';
 import { booleanPointInPolygon } from '@turf/boolean-point-in-polygon';
-import { buffer as turfBuffer } from '@turf/buffer';
+import { circle as turfCircle } from '@turf/circle';
 import { distance as turfDistance } from '@turf/distance';
 import { length as turfLength } from '@turf/length';
 import { lineString, point, polygon } from '@turf/helpers';
@@ -31,11 +33,14 @@ export function areaKm2(ring: Position[]): number {
   return turfArea(polygon([closed])) / 1_000_000;
 }
 
-/** F7 — zone tampon (cercle géodésique) autour d'un point, rayon en kilomètres. */
+/**
+ * F7 — zone tampon autour d'un point, rayon en kilomètres. Autour d'un POINT, la zone tampon
+ * est un cercle : @turf/circle suffit et pèse bien moins que @turf/buffer (qui gère toutes les
+ * formes grâce à la bibliothèque JSTS, ~70 Ko compressés de plus). Le cercle a 64 côtés.
+ */
 export function bufferAround(center: Position, radiusKm: number): Feature<Polygon> {
-  const result = turfBuffer(point(center), radiusKm, { units: 'kilometers', steps: 32 });
-  if (!result) throw new Error('Zone tampon impossible : rayon invalide');
-  return result as Feature<Polygon>;
+  if (!(radiusKm > 0)) throw new Error('Zone tampon impossible : rayon invalide');
+  return turfCircle(center, radiusKm, { units: 'kilometers', steps: 64 });
 }
 
 /** F7 — objets situés à moins de `radiusKm` d'un centre, triés du plus proche au plus loin. */
@@ -66,6 +71,24 @@ export function countBy<P, K extends keyof P>(features: Array<Feature<Point, P>>
     counts.set(value, (counts.get(value) ?? 0) + 1);
   }
   return counts;
+}
+
+/**
+ * Emprise (bounding box) : le plus petit rectangle [ouest, sud, est, nord] qui contient tout.
+ * Sert à cadrer la carte sur les données.
+ */
+export function emprise(collection: FeatureCollection): [number, number, number, number] {
+  let [o, s, e, n] = [Infinity, Infinity, -Infinity, -Infinity];
+  const parcourir = (c: unknown): void => {
+    if (Array.isArray(c) && typeof c[0] === 'number') {
+      const [x, y] = c as [number, number];
+      [o, s, e, n] = [Math.min(o, x), Math.min(s, y), Math.max(e, x), Math.max(n, y)];
+    } else if (Array.isArray(c)) c.forEach(parcourir);
+  };
+  for (const f of collection.features) {
+    if (f.geometry && 'coordinates' in f.geometry) parcourir(f.geometry.coordinates);
+  }
+  return [o, s, e, n];
 }
 
 /** Un anneau de polygone GeoJSON doit finir par son premier point. */

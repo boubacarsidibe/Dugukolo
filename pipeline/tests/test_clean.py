@@ -34,7 +34,12 @@ def test_decouper_emprise_garde_la_zone_pilote():
 
 def test_typer_sante_et_garder_attributs():
     gdf = gpd.GeoDataFrame(
-        {"amenity": ["hospital", "school", "clinic"], "nom": ["A", "B", "C"], "inutile": [1, 2, 3]},
+        {
+            "amenity": ["hospital", "school", "clinic"],
+            "healthcare": [None, None, None],
+            "nom": ["A", "B", "C"],
+            "inutile": [1, 2, 3],
+        },
         geometry=[Point(0, 0)] * 3,
         crs="EPSG:4326",
     )

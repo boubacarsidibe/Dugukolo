@@ -15,7 +15,7 @@ import urlWorker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 
 maplibregl.setWorkerUrl(urlWorker);
 import { MAP_CONFIG } from './config';
-import { STYLE_DE_BASE } from './layers';
+import { URL_STYLE_FOND } from './layers';
 
 let protocoleEnregistre = false;
 
@@ -28,7 +28,7 @@ export function creerCarte(conteneur: HTMLElement): CarteMapLibre {
 
   const carte = new maplibregl.Map({
     container: conteneur,
-    style: STYLE_DE_BASE,
+    style: URL_STYLE_FOND,
     center: MAP_CONFIG.center,
     zoom: MAP_CONFIG.zoom,
     minZoom: MAP_CONFIG.minZoom,
@@ -37,7 +37,35 @@ export function creerCarte(conteneur: HTMLElement): CarteMapLibre {
     attributionControl: { compact: true },
   });
 
-  carte.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+  // Boussole : clic = remettre le nord en haut (la carte peut pivoter avec clic droit + glisser).
+  carte.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'bottom-right');
   carte.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
   return carte;
+}
+
+/**
+ * Bouton « Recentrer sur la région ». Un contrôle MapLibre est un objet qui sait s'ajouter
+ * (onAdd, renvoie son élément HTML) et se retirer (onRemove) : c'est l'interface « IControl ».
+ */
+export class ControleRecentrer implements maplibregl.IControl {
+  private conteneur: HTMLDivElement | null = null;
+  constructor(private readonly recentrer: () => void) {}
+
+  onAdd(): HTMLElement {
+    this.conteneur = document.createElement('div');
+    this.conteneur.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'bouton-recentrer';
+    bouton.title = 'Recentrer sur la région';
+    bouton.setAttribute('aria-label', 'Recentrer sur la région');
+    bouton.textContent = '⌖';
+    bouton.addEventListener('click', this.recentrer);
+    this.conteneur.append(bouton);
+    return this.conteneur;
+  }
+
+  onRemove(): void {
+    this.conteneur?.remove();
+  }
 }

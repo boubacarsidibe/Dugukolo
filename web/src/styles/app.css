@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+/* L'attribut HTML « hidden » doit toujours masquer, même si une règle CSS met display: flex. */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   height: 100%;
@@ -66,36 +71,693 @@ body {
   border-radius: var(--radius);
 }
 
-.panel {
+/* --- Colonnes de panneaux posées sur la carte (DGK-501) ---
+   Les colonnes laissent passer les clics vers la carte (pointer-events: none) ;
+   seuls les panneaux eux-mêmes les captent. */
+.colonne {
   position: absolute;
   top: 72px;
-  left: 16px;
+  bottom: 16px;
   width: min(320px, calc(100vw - 32px));
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
 }
 
-.panel h1 {
-  margin: 0 0 8px;
-  font-size: 13px;
+.colonne-gauche {
+  left: 16px;
+}
+
+.colonne-droite {
+  right: 16px;
+}
+
+.panel {
+  padding: 16px;
+  pointer-events: auto;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
-.panel p {
+.note {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Indicateurs chiffrés en police mono, comme sur la maquette */
+.kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: var(--radius-inner);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+}
+
+.kpi-valeur {
+  font: 600 28px/1.1 var(--font-mono);
+  color: var(--accent);
+}
+
+.kpi-libelle {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Liste des structures (DGK-504) : elle prend la hauteur restante et défile */
+.panel-liste {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.liste {
   margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.liste-element {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  column-gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.liste-element:hover,
+.liste-element:focus-visible {
+  background: rgba(255, 255, 255, 0.05);
+  outline: none;
+}
+
+.liste-element[aria-current='true'] {
+  background: rgba(198, 242, 78, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(198, 242, 78, 0.35);
+}
+
+.liste-element .pastille {
+  grid-row: span 2;
+  align-self: center;
+}
+
+.liste-detail {
+  color: var(--text-faint);
+  font-size: 12px;
+}
+
+.pastille {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Recherche dans la barre du haut (DGK-602) */
+.recherche {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 360px;
+  margin: 0 16px;
+  padding: 0 12px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-faint);
+}
+
+.recherche:focus-within {
+  border-color: rgba(198, 242, 78, 0.5);
+}
+
+.recherche input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+/* Filtres (DGK-601) : segments par type, puces par département */
+.segments,
+.puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.segments button,
+.puces button {
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: 12px var(--font);
+  cursor: pointer;
+}
+
+.segments button::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--couleur, transparent);
+  vertical-align: 1px;
+}
+
+.segments button:first-child::before {
+  display: none;
+}
+
+.segments button[aria-pressed='true'],
+.puces button[aria-pressed='true'] {
+  border-color: rgba(198, 242, 78, 0.5);
+  background: rgba(198, 242, 78, 0.12);
+  color: var(--text);
+}
+
+/* --- Bas de l'écran : panneau Résultat + barre d'outils (E7) --- */
+.bas {
+  position: absolute;
+  left: 352px;
+  /* à droite, on laisse seulement la place des boutons de zoom */
+  right: 64px;
+  bottom: 36px; /* au-dessus des crédits de la carte (obligatoires : licence ODbL) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.barre-outils {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  pointer-events: auto;
+}
+
+.barre-outils button {
+  white-space: nowrap;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: none;
+  color: var(--text-muted);
+  font: 13px var(--font);
+  cursor: pointer;
+}
+
+.barre-outils button:hover {
+  color: var(--text);
+}
+
+.barre-outils button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.barre-outils .effacer {
+  border-left: 1px solid var(--border);
+  border-radius: 0 var(--radius-inner) var(--radius-inner) 0;
+}
+
+.rayon {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  color: var(--text-light);
+  font: 12px var(--font-mono);
+}
+
+.rayon input {
+  width: 110px;
+  accent-color: var(--accent);
+}
+
+.resultat {
+  width: min(420px, 100%);
+}
+
+.resultat-entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.resultat-entete h2 {
+  margin: 0;
+}
+
+.resultat-valeur {
+  font: 600 24px var(--font-mono);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.resultat-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-light);
+  font-size: 12px;
+}
+
+.resultat-types li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resultat-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.bouton {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: 12px var(--font);
+  cursor: pointer;
+}
+
+.bouton:hover {
+  border-color: rgba(198, 242, 78, 0.5);
+}
+
+/* --- Coordonnées sous la souris (DGK-403) --- */
+.coordonnees {
+  position: absolute;
+  left: 352px;
+  bottom: 12px;
+  color: var(--text-light);
+  font: 11px var(--font-mono);
+  pointer-events: none;
+  text-shadow: 0 1px 2px #000;
+}
+
+.bouton-recentrer {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* --- Page À propos (DGK-906) --- */
+.a-propos {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font: 14px/1.5 var(--font);
+}
+
+.a-propos::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.a-propos-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.a-propos h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.a-propos h3 {
+  margin: 18px 0 6px;
+  color: var(--accent);
+  font: 600 12px var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.a-propos table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.a-propos th,
+.a-propos td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.a-propos ul {
+  padding-left: 18px;
+}
+
+.a-propos code {
+  font: 12px var(--font-mono);
   color: var(--text-light);
 }
 
-/* Téléphone : le panneau devient une feuille en bas d'écran (bottom sheet, DGK-052). */
+/* --- Panneau Couches (DGK-502) --- */
+.panel-couches summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.panel-couches summary::-webkit-details-marker {
+  display: none;
+}
+
+.panel-couches summary h2 {
+  display: inline;
+}
+
+.panel-couches summary::after {
+  content: '▾';
+  float: right;
+  color: var(--text-muted);
+}
+
+.panel-couches:not([open]) summary::after {
+  content: '▸';
+}
+
+.couches {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.couche-ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.couche-ligne input {
+  accent-color: var(--accent);
+}
+
+.couche-nom {
+  flex: 1;
+}
+
+.couche-module {
+  color: var(--text-muted);
+  font: 11px var(--font-mono);
+}
+
+.couche input[type='range'] {
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+
+/* Bulle (popup) MapLibre sur les points secondaires, aux couleurs de l'interface */
+.maplibregl-popup-content {
+  background: var(--surface, #15171a);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  font: 12px var(--font);
+}
+
+.maplibregl-popup-tip {
+  display: none;
+}
+
+/* Fiche (DGK-503) */
+.fiche-entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* `.panel .fiche-nom` (et pas `.fiche-nom` seul) : il faut être plus précis que `.panel h2`
+   pour l'emporter — c'est la « spécificité » CSS. */
+.panel .fiche-nom {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.fiche-attributs {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.fiche-attributs dt {
+  color: var(--text-faint);
+}
+
+.fiche-attributs dd {
+  margin: 0;
+  color: var(--text-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.bouton-icone {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bouton-icone:hover {
+  color: var(--text);
+}
+
+/* Téléphone : les panneaux deviennent une feuille en bas d'écran (bottom sheet, DGK-506). */
+/* Poignée du tiroir : seulement sur téléphone. Bouton À propos : texte sur ordinateur. */
+.poignee,
+.icone-a-propos {
+  display: none;
+}
+
 @media (max-width: 640px) {
-  .panel {
+  .topbar {
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  .brand span {
+    display: none; /* on garde le logo seul : la place va à la recherche */
+  }
+
+  .recherche {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .texte-a-propos {
+    display: none;
+  }
+
+  .icone-a-propos {
+    display: inline;
+    font-weight: 600;
+  }
+
+  .bouton-a-propos {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  /* --- Tiroir (bottom sheet, DGK-506) : la colonne gauche devient un panneau en bas --- */
+  .colonne-gauche {
     top: auto;
-    bottom: 12px;
-    left: 12px;
-    right: 12px;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: auto;
+    height: 150px;
+    gap: 0;
+    padding: 0 4px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain; /* le défilement du tiroir ne fait pas bouger la page */
+    background: var(--bg-header); /* opaque : la carte ne doit pas se voir à travers */
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
+    pointer-events: auto;
+    transition: height 0.22s ease;
+    z-index: 4;
+  }
+
+  .colonne-gauche.tiroir-glisse {
+    transition: none;
+  }
+
+  .colonne-gauche .panel {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    padding: 8px 12px;
+  }
+
+  .colonne-gauche .panel-liste {
+    flex: none;
+  }
+
+  .colonne-gauche .liste {
+    overflow: visible;
+  }
+
+  .poignee {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 10px 0 6px;
+    border: 0;
+    background: var(--bg-header);
+    cursor: grab;
+    touch-action: none; /* le navigateur nous laisse gérer le glissement du doigt */
+    z-index: 1;
+  }
+
+  .poignee span {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--text-faint);
+  }
+
+  /* --- Colonne droite : Couches en haut à droite, fiche en bas par-dessus le tiroir --- */
+  .colonne-droite {
+    display: contents;
+  }
+
+  .panel-couches {
+    position: absolute;
+    top: 112px;
+    right: 8px;
+    width: min(260px, calc(100vw - 16px));
+    padding: 10px 12px;
+  }
+
+  .fiche {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    max-height: 60vh;
+    overflow-y: auto;
+    background: var(--bg-header);
+    z-index: 5; /* devant le tiroir */
+  }
+
+  /* --- Barre d'outils compacte, sous la barre de titre, défilable si trop large --- */
+  .bas {
+    left: 8px;
+    right: 8px;
+    top: 60px;
+    bottom: auto;
+    flex-direction: column-reverse;
+  }
+
+  .barre-outils {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none; /* on défile au doigt, inutile d'afficher la barre */
+  }
+
+  /* Contrôles et crédits de la carte : au-dessus du tiroir replié (150 px). Le préfixe
+     .maplibregl-map rend la règle plus « spécifique » que celle de MapLibre, chargée après. */
+  .maplibregl-map .maplibregl-ctrl-bottom-right,
+  .maplibregl-map .maplibregl-ctrl-bottom-left {
+    bottom: 156px;
+  }
+
+  /* Le zoom se fait en pinçant l'écran : on garde Recentrer et la boussole. */
+  .maplibregl-ctrl-zoom-in,
+  .maplibregl-ctrl-zoom-out {
+    display: none !important;
+  }
+
+  .barre-outils button {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+
+  .resultat {
+    padding: 10px 12px;
+  }
+
+  .resultat-valeur {
+    font-size: 18px;
+  }
+
+  .badge,
+  .coordonnees {
+    display: none; /* pas de souris sur téléphone */
   }
 }
 

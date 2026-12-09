@@ -1,0 +1,15 @@
+{
+  "id": "education",
+  "nom": "Éducation",
+  "version": "0.1.0",
+  "couches": [
+    {
+      "id": "ecoles",
+      "nom": "Écoles et établissements",
+      "source": "data/education.geojson",
+      "type": "point",
+      "visible": false,
+      "style": { "couleur": "#FF8A5B" }
+    }
+  ]
+}

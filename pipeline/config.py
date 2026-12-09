@@ -18,11 +18,17 @@ EMPRISE_PILOTE = (-17.8, 13.9, -15.9, 15.7)
 # Attributs gardés par couche : moins d'attributs = tuiles plus légères sur mobile.
 ATTRIBUTS_SANTE = ["id", "nom", "type", "departement", "commune", "source"]
 
-# Correspondance des valeurs OSM `amenity` / `healthcare` vers les types Dugukolo.
+# Correspondance des valeurs OSM `amenity` / `healthcare` vers les types Dugukolo,
+# utilisée quand le nom ne suffit pas à classer la structure (voir clean.classer_sante).
 TYPES_SANTE = {
     "hospital": "hopital",
     "clinic": "centre",
+    "centre": "centre",
     "health_centre": "centre",
     "doctors": "poste",
+    "doctor": "poste",
     "health_post": "poste",
 }
+
+# Départements de la région de Thiès : nom geoBoundaries (sans accent, parfois abrégé) → nom officiel.
+DEPARTEMENTS_PILOTE = {"Thies": "Thiès", "Mbour": "Mbour", "Tivaoune": "Tivaouane"}

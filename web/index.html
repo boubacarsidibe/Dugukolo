@@ -20,13 +20,167 @@
         </svg>
         <span>Dugukolo</span>
       </div>
-      <span class="badge"><span class="dot"></span>Démo · Thiès</span>
+      <!-- Recherche par nom (F5, DGK-602) : Entrée ouvre le premier résultat -->
+      <label class="recherche">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+          <path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <input id="recherche" type="search" placeholder="Rechercher une structure…" autocomplete="off" />
+      </label>
+      <span class="badge"><span class="dot"></span>Région de Thiès</span>
+      <button type="button" class="bouton bouton-a-propos" id="ouvrir-a-propos" aria-label="À propos">
+        <span class="texte-a-propos">À propos</span><span class="icone-a-propos" aria-hidden="true">?</span>
+      </button>
     </header>
+
     <main id="map" aria-label="Carte de la région de Thiès"></main>
-    <aside id="panel" class="glass panel" aria-live="polite">
-      <h1>Vue d'ensemble</h1>
-      <p id="summary">Chargement des données…</p>
-    </aside>
+    <div class="coordonnees" id="coordonnees" aria-hidden="true"></div>
+
+    <!-- Page « À propos » (DGK-906) : sources, licences, limites -->
+    <dialog class="glass a-propos" id="a-propos" aria-labelledby="titre-a-propos">
+      <div class="a-propos-entete">
+        <h2 id="titre-a-propos">À propos de Dugukolo</h2>
+        <button type="button" class="bouton" id="fermer-a-propos" aria-label="Fermer">Fermer</button>
+      </div>
+      <p>
+        Dugukolo (« la terre, le sol » en bambara) est une carte web de <strong>données ouvertes</strong> du
+        Sénégal, commencée par la région de Thiès. Tout tourne dans votre navigateur : pas de serveur, pas de
+        compte, aucune donnée personnelle.
+      </p>
+
+      <h3>Sources et licences</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Données</th>
+            <th>Source</th>
+            <th>Licence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Structures de santé, écoles</td>
+            <td>© les contributeurs OpenStreetMap (API Overpass)</td>
+            <td>ODbL 1.0</td>
+          </tr>
+          <tr>
+            <td>Limites des départements</td>
+            <td>geoBoundaries (gouvernement du Sénégal, OCHA)</td>
+            <td>CC BY 3.0 IGO</td>
+          </tr>
+          <tr>
+            <td>Fond de carte</td>
+            <td>OpenFreeMap, © OpenMapTiles, données OpenStreetMap</td>
+            <td>ODbL / BSD</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">
+        Données téléchargées le 9 décembre 2026. Détail complet : <code>data/sources.md</code>.
+      </p>
+
+      <h3>Limites à connaître</h3>
+      <ul>
+        <li>
+          <strong>OpenStreetMap est incomplet</strong> au Sénégal : des postes de santé et des écoles existent
+          sans être cartographiés. Une absence sur la carte ne prouve pas une absence sur le terrain.
+        </li>
+        <li>
+          Le <strong>type</strong> de structure et le <strong>niveau</strong> d'école sont déduits du nom :
+          quelques erreurs sont possibles.
+        </li>
+        <li>
+          Les limites des départements sont <strong>simplifiées</strong> (fichier léger) : ne pas s'en servir
+          comme limites officielles.
+        </li>
+        <li>
+          Distances et surfaces sont calculées sur une Terre <strong>sphérique</strong> (Turf.js) : écart
+          d'environ 0,3 % avec QGIS (ellipsoïde WGS 84). Voir <code>docs/verification.md</code>.
+        </li>
+      </ul>
+
+      <h3>Comment ça marche</h3>
+      <p>
+        Un pipeline Python (GeoPandas) télécharge, nettoie et classe les données ; l'application (TypeScript,
+        MapLibre GL, Turf.js) les affiche et fait les calculs. Chaque thématique est un module décrit par un
+        simple fichier <code>manifest.json</code>.
+      </p>
+    </dialog>
+
+    <!-- Colonne gauche : panneaux en verre posés sur la carte (DGK-501) -->
+    <div class="colonne colonne-gauche" id="tiroir">
+      <!-- Poignée du tiroir, visible sur téléphone seulement (DGK-506) -->
+      <button type="button" class="poignee" id="poignee" aria-label="Agrandir le panneau">
+        <span></span>
+      </button>
+      <section class="glass panel" aria-labelledby="titre-vue">
+        <h2 id="titre-vue">Vue d'ensemble</h2>
+        <div class="kpis">
+          <div class="kpi">
+            <span class="kpi-valeur" id="kpi-total">—</span>
+            <span class="kpi-libelle">structures affichées</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-valeur" id="kpi-hopital">—</span>
+            <span class="kpi-libelle">hôpitaux affichés</span>
+          </div>
+        </div>
+        <p class="note" id="summary" aria-live="polite">Chargement des données…</p>
+      </section>
+
+      <section class="glass panel panel-liste" aria-labelledby="titre-liste">
+        <h2 id="titre-liste">Structures</h2>
+        <!-- Filtres (F5, DGK-601) : remplis par filtres-ui.ts à partir des données -->
+        <div class="segments" id="filtre-types" role="group" aria-label="Filtrer par type"></div>
+        <div class="puces" id="filtre-departements" role="group" aria-label="Filtrer par département"></div>
+        <ul class="liste" id="liste" aria-label="Liste des structures"></ul>
+      </section>
+    </div>
+
+    <!-- Colonne droite : fiche de l'objet cliqué (DGK-503) -->
+    <div class="colonne colonne-droite">
+      <!-- Couches (F3, DGK-502) : une ligne par couche des modules chargés -->
+      <details class="glass panel panel-couches" open>
+        <summary><h2>Couches</h2></summary>
+        <ul class="couches" id="couches" aria-label="Couches de la carte"></ul>
+      </details>
+      <section class="glass panel fiche" id="fiche" hidden aria-live="polite" aria-labelledby="fiche-nom">
+        <div class="fiche-entete">
+          <span class="pastille" id="fiche-pastille"></span>
+          <h2 class="fiche-nom" id="fiche-nom"></h2>
+          <button class="bouton-icone" id="fiche-fermer" type="button" aria-label="Fermer la fiche">×</button>
+        </div>
+        <dl class="fiche-attributs" id="fiche-attributs"></dl>
+      </section>
+    </div>
+
+    <!-- Outils d'analyse (E7) et résultat (F6–F9) -->
+    <div class="bas">
+      <section class="glass panel resultat" id="resultat" hidden aria-live="polite">
+        <div class="resultat-entete">
+          <h2 id="resultat-titre"></h2>
+          <span class="resultat-valeur" id="resultat-valeur"></span>
+        </div>
+        <ul class="resultat-types" id="resultat-types"></ul>
+        <div class="resultat-actions" id="resultat-export" hidden>
+          <button type="button" class="bouton" id="export-geojson">Exporter GeoJSON</button>
+          <button type="button" class="bouton" id="export-csv">Exporter CSV</button>
+        </div>
+      </section>
+      <div class="glass barre-outils" role="toolbar" aria-label="Outils d'analyse">
+        <button type="button" data-outil="selection" aria-pressed="true">Sélection</button>
+        <button type="button" data-outil="distance" aria-pressed="false">Distance</button>
+        <button type="button" data-outil="surface" aria-pressed="false">Surface</button>
+        <button type="button" data-outil="tampon" aria-pressed="false">Zone tampon</button>
+        <label class="rayon" id="rayon-boite" hidden>
+          <input id="rayon" type="range" min="1" max="20" step="1" value="5" aria-label="Rayon en km" />
+          <span id="rayon-valeur">5 km</span>
+        </label>
+        <button type="button" class="effacer" id="effacer" aria-label="Effacer le dessin">Effacer</button>
+      </div>
+    </div>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,15 +1,24 @@
 /**
- * Format d'un manifeste de module (F10). La forme définitive sera fixée en V1.5 ;
- * cette version suit l'exemple du plan (section 6).
+ * Format d'un manifeste de module (F10). Documenté dans docs/modules.md.
  */
 export interface CoucheModule {
   id: string;
-  /** Adresse des tuiles, ex. `pmtiles://sante.pmtiles` ou un fichier GeoJSON. */
+  /** Nom affiché dans le panneau Couches (par défaut : l'id). */
+  nom?: string;
+  /** Adresse des données : fichier GeoJSON (relatif au site) ou `pmtiles://…`. */
   source: string;
   type: 'point' | 'ligne' | 'polygone';
+  /**
+   * Couche principale : ses points alimentent la liste, les filtres et les outils d'analyse.
+   * Une seule par application en V1 (les structures de santé).
+   */
+  principale?: boolean;
+  /** Affichée au chargement ? (par défaut : oui). */
+  visible?: boolean;
   /** Attributs proposés comme filtres dans l'interface. */
   filtres?: string[];
-  style?: { couleur?: string; forme?: 'rond' | 'carre' };
+  /** Couleur unique des objets (couches non principales). */
+  style?: { couleur?: string };
 }
 
 export interface ManifesteModule {

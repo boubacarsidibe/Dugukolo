@@ -5,6 +5,7 @@ import {
   bufferAround,
   countBy,
   distanceKm,
+  emprise,
   lengthKm,
   pointsInPolygon,
   pointsWithinRadius,
@@ -35,9 +36,15 @@ const demo: FeatureCollection<Point, { nom: string; type: string }> = {
   ],
 };
 
+describe('emprise', () => {
+  it('englobe tous les points', () => {
+    expect(emprise(demo)).toEqual([-16.9667, 14.4167, -16.9, 14.8]);
+  });
+});
+
 describe('distanceKm (F6)', () => {
-  it('donne environ 41 km entre Thiès et Mbour', () => {
-    expect(distanceKm(THIES, MBOUR)).toBeCloseTo(41.4, 0);
+  it('donne environ 41,6 km entre Thiès et Mbour (sphère)', () => {
+    expect(distanceKm(THIES, MBOUR)).toBeCloseTo(41.6, 1);
   });
 
   it('vaut 0 pour un même point', () => {
